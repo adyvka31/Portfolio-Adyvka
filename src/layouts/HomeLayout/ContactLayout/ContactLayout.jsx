@@ -15,12 +15,15 @@ import {
 } from "../../../components/Icons/Icons";
 
 import { personalInfo } from "../../../data/portfolio";
+import { dispatchContactForm } from "../../../utils/contactForm";
 import styles from "./ContactLayout.module.css";
 
 export default function ContactLayout() {
   const cardRef = useRef(null);
   const frameRef = useRef(null);
+  const lastSubmitRef = useRef(0);
   const [formStatus, setFormStatus] = useState("IDLE");
+  const [errorMessage, setErrorMessage] = useState("");
 
   // =====================================
   // MOUSE MOVE (3D Effect)
@@ -68,27 +71,13 @@ export default function ContactLayout() {
   // =====================================
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setFormStatus("SUBMITTING");
-    const form = e.target;
-    const data = new FormData(form);
-
-    try {
-      const response = await fetch("https://formspree.io/f/mkoevqya", {
-        method: "POST",
-        body: data,
-        headers: { Accept: "application/json" },
-      });
-
-      if (response.ok) {
-        setFormStatus("SUCCESS");
-        form.reset();
-        setTimeout(() => setFormStatus("IDLE"), 3000);
-      } else {
-        setFormStatus("ERROR");
-      }
-    } catch {
-      setFormStatus("ERROR");
-    }
+    await dispatchContactForm({
+      form: e.target,
+      lastSubmitRef,
+      setFormStatus,
+      setErrorMessage,
+      resetDelayMs: 3000,
+    });
   };
 
   return (
@@ -257,6 +246,16 @@ export default function ContactLayout() {
                   onSubmit={handleSubmit}
                   aria-label="Contact form"
                 >
+                  {/* Honeypot field for bot trap */}
+                  <input
+                    type="text"
+                    name="_gotcha"
+                    tabIndex="-1"
+                    autoComplete="off"
+                    style={{ display: "none" }}
+                    aria-hidden="true"
+                  />
+
                   <div>
                     <label htmlFor="contact-name" className={styles.label}>
                       Name
@@ -266,6 +265,8 @@ export default function ContactLayout() {
                       type="text"
                       name="name"
                       required
+                      maxLength={100}
+                      autoComplete="name"
                       className={styles.input}
                       placeholder="Your name"
                     />
@@ -280,6 +281,8 @@ export default function ContactLayout() {
                       type="email"
                       name="email"
                       required
+                      maxLength={120}
+                      autoComplete="email"
                       className={styles.input}
                       placeholder="you@company.com"
                     />
@@ -293,11 +296,21 @@ export default function ContactLayout() {
                       id="contact-message"
                       name="message"
                       required
+                      maxLength={3000}
                       rows="5"
                       className={`${styles.input} ${styles.textarea}`}
                       placeholder="What are you building?"
                     ></textarea>
                   </div>
+
+                  {errorMessage && (
+                    <div
+                      style={{ color: "#ef4444", fontSize: "0.85rem", marginTop: "-0.25rem", marginBottom: "0.5rem" }}
+                      role="alert"
+                    >
+                      {errorMessage}
+                    </div>
+                  )}
 
                   <button
                     type="submit"

@@ -1,6 +1,8 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import Image from "../Image/Image";
 import { XIcon, ChevronLeftIcon, ChevronRightIcon } from "../Icons/Icons";
+import { useDialogA11y } from "../../hooks/useDialogA11y";
 import styles from "./Lightbox.module.css";
 
 export default function Lightbox({
@@ -9,11 +11,19 @@ export default function Lightbox({
   onClose,
   onNavigate,
 }) {
+  const closeBtnRef = useRef(null);
+  const isOpen = activeIndex !== null && Boolean(items[activeIndex]);
+
+  useDialogA11y({
+    isOpen,
+    onClose,
+    initialFocusRef: closeBtnRef,
+  });
+
   useEffect(() => {
-    if (activeIndex === null || !items.length) return;
+    if (!isOpen) return;
 
     const handleKeyDown = (e) => {
-      if (e.key === "Escape") onClose();
       if (e.key === "ArrowLeft") {
         onNavigate((prev) => (prev > 0 ? prev - 1 : items.length - 1));
       }
@@ -24,13 +34,13 @@ export default function Lightbox({
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [activeIndex, items, onClose, onNavigate]);
+  }, [isOpen, items.length, onNavigate]);
 
-  if (activeIndex === null || !items[activeIndex]) return null;
+  if (!isOpen || typeof document === "undefined") return null;
 
   const current = items[activeIndex];
 
-  return (
+  return createPortal(
     <div
       className={styles.lightbox}
       onClick={onClose}
@@ -52,6 +62,8 @@ export default function Lightbox({
             </span>
           </div>
           <button
+            ref={closeBtnRef}
+            type="button"
             className={styles.lightboxClose}
             onClick={onClose}
             aria-label="Close image preview"
@@ -113,6 +125,7 @@ export default function Lightbox({
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

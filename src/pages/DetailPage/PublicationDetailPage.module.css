@@ -30,6 +30,9 @@
   font-size: 0.88rem;
   font-weight: 600;
   padding: 0.65rem 1.25rem;
+  background: var(--color-white);
+  color: var(--ink-950);
+  border: none;
   border-radius: 9999px;
   cursor: pointer;
 }

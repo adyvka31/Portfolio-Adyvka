@@ -1,7 +1,9 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { createPortal } from "react-dom";
 import Image from "../Image/Image";
 import SectionLabel from "../SectionLabel/SectionLabel";
 import NativeReveal from "../Reveal/NativeReveal";
+import { useDialogA11y } from "../../hooks/useDialogA11y";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -20,6 +22,15 @@ export default function ProjectGallery({
 }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  const lightboxCloseBtnRef = useRef(null);
+
+  const closeLightbox = useCallback(() => setIsLightboxOpen(false), []);
+
+  useDialogA11y({
+    isOpen: isLightboxOpen,
+    onClose: closeLightbox,
+    initialFocusRef: lightboxCloseBtnRef,
+  });
 
   // Touch tracking for swipe
   const touchStartX = useRef(null);
@@ -39,17 +50,30 @@ export default function ProjectGallery({
     setCurrentIndex(idx);
   };
 
-  // Keyboard navigation
+  // Keyboard navigation (skip when typing inside inputs/chat or when another dialog is open)
   useEffect(() => {
     const handleKeyDown = (e) => {
+      const target = e.target;
+      const isEditingText =
+        target instanceof HTMLElement &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable);
+      if (isEditingText) return;
+
+      const hasExternalDialog =
+        !isLightboxOpen &&
+        document.querySelector('[role="dialog"][aria-modal="true"]');
+      if (hasExternalDialog) return;
+
       if (e.key === "ArrowRight") nextSlide();
       if (e.key === "ArrowLeft") prevSlide();
-      if (e.key === "Escape") setIsLightboxOpen(false);
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [nextSlide, prevSlide]);
+  }, [nextSlide, prevSlide, isLightboxOpen]);
 
   // Touch handlers
   const handleTouchEnd = () => {
@@ -301,49 +325,53 @@ export default function ProjectGallery({
       </div>
 
       {/* FULLSCREEN LIGHTBOX MODAL */}
-      {isLightboxOpen && (
-        <div
-          className={styles.lightboxBackdrop}
-          onClick={() => setIsLightboxOpen(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-label={current.title}
-        >
+      {isLightboxOpen &&
+        typeof document !== "undefined" &&
+        createPortal(
           <div
-            className={styles.lightboxContent}
-            onClick={(e) => e.stopPropagation()}
+            className={styles.lightboxBackdrop}
+            onClick={closeLightbox}
+            role="dialog"
+            aria-modal="true"
+            aria-label={current.title}
           >
-            <div className={styles.lightboxHeader}>
-              <h4 className={styles.lightboxTitle}>
-                {current.title} · {current.route || (isMobileSlide ? "mobile.app" : "databank.intisel.id")}
-              </h4>
-              <button
-                type="button"
-                className={styles.lightboxCloseBtn}
-                onClick={() => setIsLightboxOpen(false)}
-                aria-label="Close fullscreen modal"
-              >
-                <XIcon size={18} />
-              </button>
-            </div>
-
             <div
-              className={`${styles.lightboxImageWrap} ${
-                current.isMobile ? styles.lightboxImageWrapMobile : ""
-              }`}
+              className={styles.lightboxContent}
+              onClick={(e) => e.stopPropagation()}
             >
-              <Image
-                src={current.image}
-                alt={current.title ? `${current.title} · Fullscreen Production View` : "Fullscreen Production View"}
-                className={`${styles.lightboxImage} ${
-                  current.isMobile ? styles.lightboxImageMobile : ""
+              <div className={styles.lightboxHeader}>
+                <h4 className={styles.lightboxTitle}>
+                  {current.title} · {current.route || (isMobileSlide ? "mobile.app" : "databank.intisel.id")}
+                </h4>
+                <button
+                  ref={lightboxCloseBtnRef}
+                  type="button"
+                  className={styles.lightboxCloseBtn}
+                  onClick={closeLightbox}
+                  aria-label="Close fullscreen modal"
+                >
+                  <XIcon size={18} />
+                </button>
+              </div>
+
+              <div
+                className={`${styles.lightboxImageWrap} ${
+                  current.isMobile ? styles.lightboxImageWrapMobile : ""
                 }`}
-                priority={true}
-              />
+              >
+                <Image
+                  src={current.image}
+                  alt={current.title ? `${current.title} · Fullscreen Production View` : "Fullscreen Production View"}
+                  className={`${styles.lightboxImage} ${
+                    current.isMobile ? styles.lightboxImageMobile : ""
+                  }`}
+                  priority={true}
+                />
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </section>
   );
 }

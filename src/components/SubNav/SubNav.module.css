@@ -29,6 +29,7 @@
   text-decoration: none;
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 0.5rem;
   transition: color 0.2s ease, transform 0.2s ease;
   white-space: nowrap;
@@ -108,11 +109,13 @@
   transform: translateY(-1px);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 1023px) {
   .subnavInner {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
+    mask-image: linear-gradient(to right, black calc(100% - 24px), transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, black calc(100% - 24px), transparent 100%);
   }
   .subnavInner::-webkit-scrollbar {
     display: none;

@@ -1025,6 +1025,13 @@ textarea {
 /* ============================================
    BUTTON SHIMMER (Desktop Only)
    ============================================ */
+:where(.btn-primary) {
+  background: var(--color-white);
+  color: var(--ink-950);
+  border: 1px solid transparent;
+  border-radius: 9999px;
+}
+
 .btn-primary {
   position: relative;
   overflow: hidden;

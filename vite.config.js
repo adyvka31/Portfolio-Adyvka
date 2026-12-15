@@ -22,6 +22,9 @@ export default defineConfig({
           if (assetInfo.name && assetInfo.name.includes("hero-portrait")) {
             return "assets/images/[name][extname]";
           }
+          if (assetInfo.name && assetInfo.name.includes("RafifSavaAdyvkaPratama_CV")) {
+            return "assets/[name][extname]";
+          }
           return "assets/[name]-[hash][extname]";
         },
         manualChunks(id) {

@@ -32,13 +32,7 @@ export const PROJECT_SLUGS = [
   "mystyle",
 ];
 
-export const EXPERIENCE_SLUGS = [
-  // Work
-  "pt-ardyanda-digital-inovasi-full-stack-developer-internship",
-  "cv-richo-bahari-frontend-developer-freelance",
-  "pt-intisel-prodaktifakom-full-stack-engineer-freelance",
-  "universitas-muhammadiyah-jakarta-full-stack-engineer-contract",
-  // Teaching
+export const TEACHING_SLUGS = [
   "sma-lazuardi-gcs-web-development-instructor",
   "hajrabyadl-web-development-instructor",
   "smpn-45-app-development-instructor",
@@ -48,13 +42,27 @@ export const EXPERIENCE_SLUGS = [
   "mts-yasmine-design-instructor",
   "al-anshar-game-development-instructor",
   "griyya-sunnah-game-development-instructor",
-  // Leadership & Community
+];
+
+export const LEADERSHIP_SLUGS = [
   "singapore-malaysia-thailand-backpacker-3-country",
   "idn-student-council-event-division-leader",
   "barmus-voluntrip-volunteer-event-organizer",
   "pt-intisel-semarang-business-life-survival",
   "it-fest-2025-competition-event-coordinator",
   "idn-boarding-school-live-in-rural-immersion",
+];
+
+export const EXPERIENCE_SLUGS = [
+  // Work
+  "pt-ardyanda-digital-inovasi-full-stack-developer-internship",
+  "cv-richo-bahari-frontend-developer-freelance",
+  "pt-intisel-prodaktifakom-full-stack-engineer-freelance",
+  "universitas-muhammadiyah-jakarta-full-stack-engineer-contract",
+  // Teaching
+  ...TEACHING_SLUGS,
+  // Leadership & Community
+  ...LEADERSHIP_SLUGS,
 ];
 
 export const ACHIEVEMENT_SLUGS = [
@@ -110,6 +118,8 @@ export function getAllRoutes() {
     ...PROJECT_SLUGS.map((slug) => `/projects/${slug}`),
     ...PUBLICATION_SLUGS.map((slug) => `/publications/${slug}`),
     ...EXPERIENCE_SLUGS.map((slug) => `/experience/${slug}`),
+    ...TEACHING_SLUGS.map((slug) => `/teaching/${slug}`),
+    ...LEADERSHIP_SLUGS.map((slug) => `/leadership/${slug}`),
     ...ACHIEVEMENT_SLUGS.map((slug) => `/achievements/${slug}`),
     ...CERTIFICATE_SLUGS.map((slug) => `/certificates/${slug}`),
   ];

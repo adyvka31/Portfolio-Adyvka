@@ -5,7 +5,8 @@ export default function NativeReveal({
   className = "",
   as: Component = "div",
   delay = 0,
-  threshold = 0.15,
+  threshold = 0.05,
+  rootMargin = "0px 0px 40px 0px",
   ...props
 }) {
   const ref = useRef(null);
@@ -23,6 +24,7 @@ export default function NativeReveal({
       },
       {
         threshold,
+        rootMargin,
       },
     );
 
@@ -31,7 +33,7 @@ export default function NativeReveal({
     }
 
     return () => observer.disconnect();
-  }, [threshold]);
+  }, [threshold, rootMargin]);
 
   return (
     <Component

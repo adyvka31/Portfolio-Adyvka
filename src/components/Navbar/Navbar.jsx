@@ -1,7 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { createPortal } from "react-dom";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import LogoMark from "../LogoMark/LogoMark";
+import BookReaderModal from "../BookReaderModal/BookReaderModal";
 import { ArrowUpRightIcon } from "../Icons/Icons";
+import { useDialogA11y } from "../../hooks/useDialogA11y";
 import { personalInfo } from "../../data/portfolio";
 import styles from "./Navbar.module.css";
 
@@ -52,6 +55,16 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [cvOpen, setCvOpen] = useState(false);
   const location = useLocation();
+  const sheetCloseRef = useRef(null);
+
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+  const closeCv = useCallback(() => setCvOpen(false), []);
+
+  useDialogA11y({
+    isOpen: menuOpen,
+    onClose: closeMenu,
+    initialFocusRef: sheetCloseRef,
+  });
 
   // Handle Scroll Transparency dengan state guard nol beban komputasi
   useEffect(() => {
@@ -72,30 +85,6 @@ export default function Navbar() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setMenuOpen(false);
   }, [location.pathname]);
-
-  // Body & HTML Scroll Lock ketika Modal / Menu terbuka
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    if (menuOpen || cvOpen) {
-      const origBodyOverflow = document.body.style.overflow;
-      const origBodyOverscroll = document.body.style.overscrollBehavior;
-      const origHtmlOverflow = document.documentElement.style.overflow;
-      const origHtmlOverscroll = document.documentElement.style.overscrollBehavior;
-
-      document.body.style.overflow = "hidden";
-      document.body.style.overscrollBehavior = "none";
-      document.documentElement.style.overflow = "hidden";
-      document.documentElement.style.overscrollBehavior = "none";
-
-      return () => {
-        document.body.style.overflow = origBodyOverflow;
-        document.body.style.overscrollBehavior = origBodyOverscroll;
-        document.documentElement.style.overflow = origHtmlOverflow;
-        document.documentElement.style.overscrollBehavior = origHtmlOverscroll;
-      };
-    }
-  }, [menuOpen, cvOpen]);
 
   return (
     <>
@@ -156,118 +145,87 @@ export default function Navbar() {
         </nav>
       </header>
 
-      {/* Mobile Sheet */}
-      {menuOpen && (
-        <div className={styles.sheet} onClick={() => setMenuOpen(false)}>
+      {/* Mobile & Tablet Navigation Drawer */}
+      {menuOpen &&
+        typeof document !== "undefined" &&
+        createPortal(
           <div
-            className={styles.sheetInner}
-            onClick={(e) => e.stopPropagation()}
+            className={styles.sheet}
+            onClick={closeMenu}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation menu"
           >
-            <button
-              className={styles.sheetClose}
-              onClick={() => setMenuOpen(false)}
-              aria-label="Close menu"
+            <div
+              className={styles.sheetInner}
+              onClick={(e) => e.stopPropagation()}
             >
-              ✕
-            </button>
-            <ul className={styles.sheetLinks}>
-              {MOBILE_NAV.map((l) => (
-                <li key={l.to}>
-                  <NavLink
-                    to={l.to}
-                    end={l.end}
-                    className={({ isActive }) =>
-                      `${styles.sheetLink} ${isActive ? styles.sheetLinkActive : ""}`
-                    }
-                    onTouchStart={() => handlePrefetch(l.to)}
+              <button
+                ref={sheetCloseRef}
+                type="button"
+                className={styles.sheetClose}
+                onClick={closeMenu}
+                aria-label="Close menu"
+              >
+                ✕
+              </button>
+              <ul className={styles.sheetLinks}>
+                {MOBILE_NAV.map((l) => (
+                  <li key={l.to}>
+                    <NavLink
+                      to={l.to}
+                      end={l.end}
+                      className={({ isActive }) =>
+                        `${styles.sheetLink} ${isActive ? styles.sheetLinkActive : ""}`
+                      }
+                      onTouchStart={() => handlePrefetch(l.to)}
+                    >
+                      {l.label}
+                    </NavLink>
+                  </li>
+                ))}
+                <li className={styles.sheetDivider}></li>
+
+                <li>
+                  <a
+                    href={personalInfo.socials.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.sheetLink}
                   >
-                    {l.label}
-                  </NavLink>
+                    LinkedIn Profile <ArrowUpRightIcon size={16} />
+                  </a>
                 </li>
-              ))}
-              <li className={styles.sheetDivider}></li>
 
-              {/* ✅ TAMBAHAN: LinkedIn Profile di atas GitHub Profile */}
-              <li>
-                <a
-                  href={personalInfo.socials.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.sheetLink}
-                >
-                  LinkedIn Profile <ArrowUpRightIcon size={16} />
-                </a>
-              </li>
-
-              <li>
-                <a
-                  href={personalInfo.socials.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.sheetLink}
-                >
-                  GitHub Profile <ArrowUpRightIcon size={16} />
-                </a>
-              </li>
-            </ul>
-          </div>
-        </div>
-      )}
-
-      {/* CV Modal */}
-      {cvOpen && (
-        <div
-          className={styles.modalOverlay}
-          onClick={() => setCvOpen(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="cv-modal-title"
-        >
-          <div
-            className={styles.modalContent}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className={styles.modalHeader}>
-              <h2
-                id="cv-modal-title"
-                style={{ fontSize: "inherit", margin: 0, fontWeight: "normal" }}
-              >
-                Curriculum Vitae
-              </h2>
-
-              <div
-                style={{ display: "flex", gap: "16px", alignItems: "center" }}
-              >
-                <a
-                  href={personalInfo.cvUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.externalLink}
-                >
-                  Fully Open <ArrowUpRightIcon size={12} />
-                </a>
-                <button
-                  className={styles.closeBtn}
-                  onClick={() => setCvOpen(false)}
-                  aria-label="Close CV Modal"
-                >
-                  <span aria-hidden="true">✕</span>
-                </button>
-              </div>
+                <li>
+                  <a
+                    href={personalInfo.socials.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.sheetLink}
+                  >
+                    GitHub Profile <ArrowUpRightIcon size={16} />
+                  </a>
+                </li>
+              </ul>
             </div>
+          </div>,
+          document.body,
+        )}
 
-            <div className={styles.iframeContainer}>
-              <iframe
-                src={`${personalInfo.cvUrl}#zoom=100&toolbar=1`}
-                title="Curriculum Vitae PDF Document"
-                className={styles.pdfViewer}
-                loading="lazy"
-                referrerPolicy="no-referrer"
-              />
-            </div>
-          </div>
-        </div>
-      )}
+      {/* CV Modal (Shared Accessible PDF Reader with Mobile Fallback) */}
+      <BookReaderModal
+        book={
+          cvOpen
+            ? {
+                title: "Curriculum Vitae",
+                pdfUrl: personalInfo.cvUrl,
+                downloadPath: personalInfo.cvUrl,
+              }
+            : null
+        }
+        onClose={closeCv}
+      />
     </>
   );
 }

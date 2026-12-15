@@ -160,7 +160,7 @@
   border-radius: 1rem;
   overflow: hidden;
   border: 1px solid var(--white-a8);
-  max-width: 48rem;
+  max-width: 54rem;
   width: 100%;
 }
 
@@ -252,12 +252,13 @@
 }
 
 .metaValue {
-  font-size: clamp(0.875rem, 1.6vw, 1.05rem);
+  font-size: clamp(0.75rem, 1.1vw, 0.92rem);
   font-weight: 500;
   color: var(--color-white);
   margin: 0;
   white-space: normal; /* Mengizinkan teks panjang turun rapi tanpa terpotong */
   line-height: 1.35;
-  word-break: break-word;
+  word-break: normal;
+  overflow-wrap: break-word;
   max-width: 100%;
 }

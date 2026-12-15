@@ -571,7 +571,7 @@
 .lightboxBackdrop {
   position: fixed;
   inset: 0;
-  z-index: 100;
+  z-index: 10050;
   background: var(--black-a88);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -616,8 +616,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   border-radius: 6px;
   color: var(--ink-100);
   background: var(--white-a5);

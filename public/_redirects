@@ -2,8 +2,11 @@
 https://adyvka-pratama.netlify.app/* https://adyvkapratama.my.id/:splat 301!
 http://adyvka-pratama.netlify.app/* https://adyvkapratama.my.id/:splat 301!
 
-# Permanent 301 Redirects for Legacy / Renamed Slugs
+# Permanent 301 Redirects for Legacy / Renamed Slugs & Canonical Experience Aliases
 /achievements/dummy-new-achievement /achievements/best-poster-award-idul-adha-festival 301!
+/teaching/* /experience/:splat 301!
+/leadership/* /experience/:splat 301!
+/assets/profile/RafifSavaAdyvkaPratama_CV.pdf /assets/RafifSavaAdyvkaPratama_CV.pdf 301!
 
 # Custom 404 Page for Netlify (Ensures true 404 HTTP status code, eliminating Soft 404)
 /* /404.html 404

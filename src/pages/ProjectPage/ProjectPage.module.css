@@ -50,7 +50,7 @@
   background: var(--white-a3);
   border: 1px solid var(--white-a8);
   border-radius: 9999px;
-  padding: 0.625rem 1rem;
+  padding: 0 1rem;
   flex: 1;
   min-width: 0;
   width: 100%;
@@ -75,6 +75,7 @@
   border: 0;
   outline: 0;
   width: 100%;
+  min-height: 44px;
   font-size: 0.875rem;
   color: var(--color-white);
 }

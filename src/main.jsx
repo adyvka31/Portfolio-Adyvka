@@ -1,6 +1,19 @@
 import { ViteReactSSG } from "vite-react-ssg";
+import { createRoot as createClientRoot } from "react-dom/client";
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { routes } from "./routes.jsx";
 import "./index.css";
+
+const ROUTER_FUTURE = {
+  v7_relativeSplatPath: true,
+  v7_fetcherPersist: true,
+  v7_normalizeFormMethod: true,
+  v7_partialHydration: true,
+  v7_skipActionErrorRevalidation: true,
+  v7_startTransition: true,
+};
+
+let isSpaFallbackMismatch = false;
 
 // Mencegah vite-react-ssg melakukan fetch static-loader-data-manifest-*.json
 // Seluruh data portofolio dibundel secara statis di modul JS (bukan via data loaders).
@@ -29,17 +42,36 @@ if (typeof window !== "undefined") {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     });
   }
+
+  // Prevent React hydration mismatch (#418) when SPA fallback serves pre-rendered index.html (/)
+  // for non-prerendered routes (/404 or unknown slugs).
+  const rootEl = document.getElementById("root");
+  const canonicalHref = document
+    .querySelector('link[rel="canonical"]')
+    ?.getAttribute("href");
+  if (rootEl && rootEl.hasChildNodes() && canonicalHref) {
+    try {
+      const normalize = (p) => (p.length > 1 ? p.replace(/\/+$/, "") : p);
+      const canonicalPath = normalize(
+        new URL(canonicalHref, window.location.origin).pathname,
+      );
+      const currentPath = normalize(window.location.pathname);
+      if (canonicalPath !== currentPath) {
+        isSpaFallbackMismatch = true;
+        rootEl.innerHTML = "";
+        const router = createBrowserRouter(routes, { future: ROUTER_FUTURE });
+        createClientRoot(rootEl).render(<RouterProvider router={router} future={{ v7_startTransition: true }} />);
+      }
+    } catch {
+      // Ignore malformed canonical attribute
+    }
+  }
 }
 
 // ViteReactSSG otomatis membungkus aplikasi dengan Data Router
-export const createRoot = ViteReactSSG({
-  routes,
-  future: {
-    v7_relativeSplatPath: true,
-    v7_fetcherPersist: true,
-    v7_normalizeFormMethod: true,
-    v7_partialHydration: true,
-    v7_skipActionErrorRevalidation: true,
-    v7_startTransition: true,
-  },
-});
+export const createRoot = isSpaFallbackMismatch
+  ? undefined
+  : ViteReactSSG({
+      routes,
+      future: ROUTER_FUTURE,
+    });

@@ -18,6 +18,7 @@ import {
   CheckIcon,
 } from "../../components/Icons/Icons";
 import { personalInfo } from "../../data/portfolio";
+import { dispatchContactForm } from "../../utils/contactForm";
 import styles from "./ContactPage.module.css";
 
 const CONTACT_KEYWORDS = [
@@ -127,71 +128,13 @@ export default function ContactPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setErrorMessage("");
-
-    // Rate limiting guard to prevent replay spam
-    const now = Date.now();
-    if (now - lastSubmitRef.current < 5000) {
-      setErrorMessage("Please wait a few seconds before dispatching again.");
-      return;
-    }
-
-    const form = e.target;
-    const data = new FormData(form);
-
-    // Honeypot bot protection: drop silently if automated bot filled hidden trap
-    const gotcha = data.get("_gotcha");
-    if (gotcha) {
-      setFormStatus("SUCCESS");
-      form.reset();
-      setTimeout(() => setFormStatus("IDLE"), 4000);
-      return;
-    }
-
-    const name = String(data.get("name") || "").trim();
-    const email = String(data.get("email") || "").trim();
-    const subject = String(data.get("subject") || "").trim();
-    const message = String(data.get("message") || "").trim();
-
-    // Input sanitization and bounds validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!name || name.length > 100) {
-      setErrorMessage("Name must be between 1 and 100 characters.");
-      return;
-    }
-    if (!email || email.length > 120 || !emailRegex.test(email)) {
-      setErrorMessage("Please enter a valid email address.");
-      return;
-    }
-    if (subject.length > 150) {
-      setErrorMessage("Subject must not exceed 150 characters.");
-      return;
-    }
-    if (!message || message.length > 3000) {
-      setErrorMessage("Message must be between 1 and 3000 characters.");
-      return;
-    }
-
-    lastSubmitRef.current = now;
-    setFormStatus("SUBMITTING");
-
-    try {
-      const response = await fetch("https://formspree.io/f/mkoevqya", {
-        method: "POST",
-        body: data,
-        headers: { Accept: "application/json" },
-      });
-
-      if (response.ok) {
-        setFormStatus("SUCCESS");
-        form.reset();
-        setTimeout(() => setFormStatus("IDLE"), 4000);
-      } else {
-        setFormStatus("ERROR");
-      }
-    } catch {
-      setFormStatus("ERROR");
-    }
+    await dispatchContactForm({
+      form: e.target,
+      lastSubmitRef,
+      setFormStatus,
+      setErrorMessage,
+      resetDelayMs: 4000,
+    });
   };
 
   return (

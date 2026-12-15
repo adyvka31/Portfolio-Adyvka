@@ -1,6 +1,7 @@
-import { useEffect, useSyncExternalStore, memo } from "react";
+import { useRef, useSyncExternalStore, memo } from "react";
 import { createPortal } from "react-dom";
 import { ArrowUpRightIcon } from "../Icons/Icons";
+import { useDialogA11y } from "../../hooks/useDialogA11y";
 import styles from "./BookReaderModal.module.css";
 
 const emptySubscribe = () => () => {};
@@ -11,26 +12,13 @@ function BookReaderModal({ book, onClose }) {
     () => true,
     () => false
   );
+  const closeBtnRef = useRef(null);
 
-  // Body Scroll Lock & ESC key listener
-  useEffect(() => {
-    if (!book) return;
-
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const handleKeyDown = (e) => {
-      if (e.key === "Escape") {
-        onClose();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = originalOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [book, onClose]);
+  useDialogA11y({
+    isOpen: Boolean(mounted && book),
+    onClose,
+    initialFocusRef: closeBtnRef,
+  });
 
   if (!mounted || !book) return null;
 
@@ -56,12 +44,12 @@ function BookReaderModal({ book, onClose }) {
         <div className={styles.modalHeader}>
           <h2
             id="book-modal-title"
-            style={{ fontSize: "inherit", margin: 0, fontWeight: "normal" }}
+            className={styles.modalTitle}
           >
             {book.title}
           </h2>
 
-          <div style={{ display: "flex", gap: "16px", alignItems: "center" }}>
+          <div className={styles.modalActions}>
             <a
               href={pdfUrl}
               target="_blank"
@@ -71,9 +59,11 @@ function BookReaderModal({ book, onClose }) {
               Fully Open <ArrowUpRightIcon size={12} />
             </a>
             <button
+              ref={closeBtnRef}
+              type="button"
               className={styles.closeBtn}
               onClick={onClose}
-              aria-label="Close Book Modal"
+              aria-label={`Close ${book.title} Modal`}
             >
               <span aria-hidden="true">✕</span>
             </button>

@@ -176,8 +176,12 @@ You can ask me questions in **English** or **Bahasa Indonesia**. What would you 
       if (document.activeElement instanceof HTMLElement) {
         document.activeElement.blur();
       }
+      const launcherBtn = launcherRef?.current?.querySelector("button");
+      if (launcherBtn instanceof HTMLElement) {
+        launcherBtn.focus({ preventScroll: true });
+      }
     }
-  }, [isOpen, isClosing]);
+  }, [isOpen, isClosing, launcherRef]);
 
   // Scroll to user question
   const scrollToLastUserQuestion = (behavior = "smooth") => {
@@ -430,11 +434,20 @@ You can ask me questions in **English** or **Bahasa Indonesia**. What would you 
     if (!url || typeof url !== "string") return;
     const cleanUrl = url.trim();
 
+    if (cleanUrl === "/assets/profile/RafifSavaAdyvkaPratama_CV.pdf") {
+      window.open("/assets/RafifSavaAdyvkaPratama_CV.pdf", "_blank", "noopener,noreferrer");
+      return;
+    }
+
     // Prevent open redirects, protocol-relative attacks (//), backslash injections (\), and dangerous schemes
     if (cleanUrl.startsWith("http://") || cleanUrl.startsWith("https://") || cleanUrl.startsWith("mailto:")) {
       window.open(cleanUrl, "_blank", "noopener,noreferrer");
     } else if (cleanUrl.startsWith("/") && !cleanUrl.startsWith("//") && !cleanUrl.includes("\\")) {
-      navigate(cleanUrl);
+      if (cleanUrl.toLowerCase().endsWith(".pdf")) {
+        window.open(cleanUrl, "_blank", "noopener,noreferrer");
+      } else {
+        navigate(cleanUrl);
+      }
     }
   };
 
